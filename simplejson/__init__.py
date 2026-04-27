@@ -396,12 +396,12 @@ def dumps(obj, skipkeys=False, ensure_ascii=True, check_circular=True,
         **kw).encode(obj)
 
 
-_default_decoder = JSONDecoder(parse_float=Decimal)
+_default_decoder = JSONDecoder()
 
 
 def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
         parse_int=None, parse_constant=None, object_pairs_hook=None,
-        use_decimal=True, allow_nan=False, array_hook=None,
+        use_decimal=False, allow_nan=False, array_hook=None,
         ignore_nan=False, **kw):
     """Deserialize ``fp`` (a ``.read()``-supporting file-like object containing
     a JSON document as `str` or `bytes`) to a Python object.
@@ -438,7 +438,7 @@ def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
     accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``
     and enable the use of the deprecated *parse_constant*.
 
-    If *use_decimal* is true (default: ``True``) then it implies
+    If *use_decimal* is true (default: ``False``) then it implies
     parse_float=decimal.Decimal for parity with ``dump``.
 
     If *ignore_nan* is true (default: ``False``), then ``NaN``,
@@ -466,7 +466,7 @@ def load(fp, encoding=None, cls=None, object_hook=None, parse_float=None,
 
 def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
         parse_int=None, parse_constant=None, object_pairs_hook=None,
-        use_decimal=True, allow_nan=False, array_hook=None,
+        use_decimal=False, allow_nan=False, array_hook=None,
         ignore_nan=False, **kw):
     """Deserialize ``s`` (a ``str`` or ``unicode`` instance containing a JSON
     document) to a Python object.
@@ -503,7 +503,7 @@ def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
     accept the non-standard floats ``NaN``, ``Infinity``, and ``-Infinity``
     and enable the use of the deprecated *parse_constant*.
 
-    If *use_decimal* is true (default: ``True``) then it implies
+    If *use_decimal* is true (default: ``False``) then it implies
     parse_float=decimal.Decimal for parity with ``dump``.
 
     If *ignore_nan* is true (default: ``False``), then ``NaN``,
@@ -525,7 +525,7 @@ def loads(s, encoding=None, cls=None, object_hook=None, parse_float=None,
             parse_int is None and parse_float is None and
             parse_constant is None and object_pairs_hook is None
             and array_hook is None
-            and use_decimal and not allow_nan and not ignore_nan and not kw):
+            and not use_decimal and not allow_nan and not ignore_nan and not kw):
         return _default_decoder.decode(s)
     if cls is None:
         cls = JSONDecoder
@@ -574,7 +574,7 @@ def _toggle_speedups(enabled):
         scan.make_scanner = scan.py_make_scanner
     dec.make_scanner = scan.make_scanner
     global _default_decoder
-    _default_decoder = JSONDecoder(parse_float=Decimal)
+    _default_decoder = JSONDecoder()
     global _default_encoder
     _default_encoder = JSONEncoder()
 

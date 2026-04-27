@@ -1,0 +1,58 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: simplejson/simplejson
+- Local repo: /tmp/bugbash_gen-case__simplejson__use-decimal-default__data-handling__6917051d_claude-sonnet-4.6_bqzn9euo/repo  (read & edit files here)
+- Docker container: bugbash-fc5c4b96  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Numbers coming back as wrong type after upgrading simplejson
+
+After upgrading simplejson to the latest version, a bunch of our internal services started failing in weird ways. We parse JSON configs and API responses throughout our codebase, and suddenly things that used to work fine are blowing up.
+
+The main symptom is that numeric values parsed from JSON are no longer regular Python numbers. They seem to be some kind of different numeric type — when we try to serialize them back with the standard library JSON module, it crashes saying the object is not serializable. We also have some math operations downstream that are throwing type errors about mixing incompatible numeric types.
+
+Our CI pipeline started failing overnight with no changes on our end — we just bumped the simplejson version. Tests that compare parsed values against expected floats are failing because the types don't match anymore. Stuff like `isinstance` checks on parsed numbers are returning False where they used to return True.
+
+At first I thought it was a Python version thing — we recently upgraded some containers to 3.12 — but I rolled that back and the issue persists. I also wondered if it was some locale or encoding issue affecting how numbers get parsed, but that doesn't really make sense either.
+
+The really annoying part is that if I print the values they look almost the same, so it took us a while to figure out it wasn't a rounding issue. But under the hood the types are clearly different because code that touches those values downstream just breaks. We have a data pipeline that takes JSON responses, does some arithmetic, and pushes them into a database, and the DB adapter is now rejecting the values too.
+
+I tried clearing caches and reinstalling from scratch — no luck. This seems like the parsing behavior fundamentally changed.
+
+**Environment:**
+- Python 3.11.6
+- simplejson latest from PyPI
+- Ubuntu 22.04
+- Happens in both Docker containers and local dev machines
+
+Could this be related to some dependency change? We haven't changed anything else.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-fc5c4b96 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__simplejson__use-decimal-default__data-handling__6917051d_claude-sonnet-4.6_bqzn9euo/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-fc5c4b96 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDictEncodingPaths::test_mixed_value_types simplejson/tests/test_float.py::TestFloat::test_float_range simplejson/tests/test_float.py::TestFloat::test_floats -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__simplejson__use-decimal-default__data-handling__6917051d_claude-sonnet-4.6_bqzn9euo/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__simplejson__use-decimal-default__data-handling__6917051d_claude-sonnet-4.6_bqzn9euo/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-fc5c4b96 bash -c "cd /repo && python3 -m pytest simplejson/tests/test_dump.py::TestDictEncodingPaths::test_mixed_value_types simplejson/tests/test_float.py::TestFloat::test_float_range simplejson/tests/test_float.py::TestFloat::test_floats -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__simplejson__use-decimal-default__data-handling__6917051d_claude-sonnet-4.6_bqzn9euo/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
